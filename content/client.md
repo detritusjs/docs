@@ -874,3 +874,14 @@ Everything the high-level client does is available underneath it:
 - `GatewayRawEvents` describes the raw payloads, before they're turned into structures.
 
 Read the [Client Rest]({{base}}client-rest/) and [Client Socket]({{base}}client-socket/) docs for those layers.
+
+## Upgrading from 0.16
+
+- **Node.js `>= 22.19.0` & ESM support**: All five packages require Node `>= 22.19.0` and export both ESM (`import`) and CommonJS (`require`) entrypoints via `package.json` `"exports"`.
+- **Gateway v10 & privileged intents**: Default intents are unprivileged (`ALL_UNPRIVILEGED`). Pass `['ALL_UNPRIVILEGED', 'MESSAGE_CONTENT']` (and `'GUILD_MEMBERS'` when loading members) if your bot reads guild message text or member lists.
+- **Voice v8 & DAVE E2EE**: Discord requires DAVE E2EE—install `@snazzah/davey` (`>= 0.2.0`). AEAD RTP modes now use Node's built-in crypto by default (`sodium-native`/`libsodium-wrappers` are optional).
+- **Undici REST & error exports**: `detritus-rest` uses `undici` (`dispatcher` replaces Node `http.Agent`, and the deprecated `agent` option is removed), request `timeout` covers reading the body, and `HTTPError`, `DiscordHTTPError`, `RequestRefusedError`, `Bucket`, and `Errors` are exported from package roots.
+- **Bigint permissions & `BaseCollection`**: Permission bitfields and flags use `bigint`; `BaseCollection` wraps `Map` with true LRU `limit` and lazy `expire` eviction on `get()`/`has()`; `interaction.channel.permissions` is `0n` for cached channels (use `interaction.member.permissions`); `message.reply()` needs `{reference: true}` to send a Discord reply.
+- **Removed deprecated APIs**: `fetchPinnedMessages()` (use `fetchChannelPins()` / `channel.fetchPins()`), `executeWebhook`'s `compatibleType` arg (use `executeWebhookGitHub` / `executeWebhookSlack`), `bulkOverwriteApplicationGuildCommandsPermissions()`, legacy GameSDK lobby APIs (`searchLobbies`, `sendLobbyData`), `identifyProperties.$browser`/`$device`/`$os`, `message.stickers` (use `stickerItems`), `application.roleConnectionsVerifyUrl`, and `CONTAINS_EXPLICIT_CONTENT` (use `CONTAINS_EXPLICIT_MEDIA`).
+
+See [MIGRATING.md](https://github.com/detritusjs/client/blob/0.16.4/MIGRATING.md) for the full checklist.

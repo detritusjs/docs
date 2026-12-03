@@ -8,7 +8,7 @@ import { escapeHtml } from './lib/highlight.mjs';
 import { docsBody, docsHero, icon, page, LINKS, LOGO } from './lib/layout.mjs';
 import { codeBlock, inline, markdown, slugify, ICON_COPY, LANG_TABS } from './lib/markdown.mjs';
 import { anchorId, DocsModel, isInternalName, Kind, KIND_LABEL } from './lib/model.mjs';
-import { firstSentence, renderComment, stripTags, TypeRenderer } from './lib/types.mjs';
+import { commentParts, firstSentence, renderComment, stripTags, TypeRenderer } from './lib/types.mjs';
 import { PACKAGES } from './packages.mjs';
 
 
@@ -342,7 +342,7 @@ function signatureBlock(name, signature, renderer, options = {}) {
   const comment = renderComment(signature.comment, renderer);
   const rows = parameterRows(signature, renderer);
   const showParams = rows.some((row) => row.comment || row.def) || rows.length > (signature.parameters || []).length;
-  const returnsTag = signature.comment && (signature.comment.blockTags || []).find((tag) => tag.tag === '@returns');
+  const returnsTag = signature.comment && (signature.comment.blockTags || []).find((tag) => tag.tag === '@returns' || tag.tag === '@return');
   let out = `<div class="code-block sig"><pre><code>${html}</code></pre><button type="button" class="copy-btn" aria-label="Copy signature" data-copy="${escapeHtml(plain)}">${ICON_COPY}</button></div>`;
   if (comment) {
     out += `<div class="prose">${comment}</div>`;
@@ -351,8 +351,12 @@ function signatureBlock(name, signature, renderer, options = {}) {
     out += `<div><h4 class="section-label sub-label">Parameters</h4><div class="params">${rows.map((row) => `<div class="param"><div class="param-name">${row.name}</div><div class="param-body"><div class="type-inline">${row.type}</div>${row.comment ? `<div class="prose">${row.comment}</div>` : ''}${row.def}</div></div>`).join('')}</div></div>`;
   }
   if (returnsTag) {
-    const text = returnsTag.content.map((part) => part.text).join('');
-    out += `<div><h4 class="section-label sub-label">Returns</h4><div class="returns"><div class="type-inline">${renderer.type(signature.type)}</div><div class="prose">${markdown(text)}</div></div></div>`;
+    const resolveLink = (code) => {
+      const node = renderer.model.resolveName(code, renderer.pkg);
+      return node ? renderer.model.url(node) : null;
+    };
+    const text = commentParts(returnsTag.content, renderer).trim();
+    out += `<div><h4 class="section-label sub-label">Returns</h4><div class="returns"><div class="type-inline">${renderer.type(signature.type)}</div><div class="prose">${markdown(text, {resolveLink})}</div></div></div>`;
   }
   return out;
 }

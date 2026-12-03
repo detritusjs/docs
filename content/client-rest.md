@@ -130,7 +130,7 @@ The client tracks ratelimit buckets from Discord's headers and waits automatical
 | `bucketsExpireIn` | 1 hour | How long to remember a route's bucket. |
 | `clientsideChecks` | `true` | Validate arguments before sending. |
 
-A failed request rejects with an `HTTPError`. When Discord sent a JSON error body, it's a `DiscordHTTPError` with Discord's error `code`, the per-field `errors`, the `raw` body and the `response`. Both classes are imported from `detritus-client-rest/lib/errors`, not from the package root:
+A failed request rejects with an `HTTPError`. When Discord sent a JSON error body, it's a `DiscordHTTPError` with Discord's error `code`, the per-field `errors`, the `raw` body and the `response`. Both classes are exported directly from `detritus-client-rest`:
 
 ```ts
 try {
@@ -156,7 +156,7 @@ try {
 }
 ```
 
-A request the client refuses to send rejects with a `RequestRefusedError`, also from `detritus-client-rest/lib/errors`. Its `reason` says why, and `retryAfter` is in milliseconds when it's waiting on a ratelimit. Most refusals happen before anything is sent to Discord, but `ratelimitedTooLong` can also come after a `429`, when the wait Discord asks for is too long. The reasons are in `Constants.RefusalReasons`:
+A request the client refuses to send rejects with a `RequestRefusedError`, also exported from `detritus-client-rest`. Its `reason` says why, and `retryAfter` is in milliseconds when it's waiting on a ratelimit. Most refusals happen before anything is sent to Discord, but `ratelimitedTooLong` can also come after a `429`, when the wait Discord asks for is too long. The reasons are in `Constants.RefusalReasons`:
 
 | `reason` | When |
 | --- | --- |
@@ -178,7 +178,7 @@ try {
 After a global `429`, the queued requests are sent at most 50 per second until the queue is empty, and new requests wait in that queue too. If your bot has a raised global limit, give the client a global bucket with your limit. Otherwise new traffic above 50 per second keeps the queue from ever emptying:
 
 ```js
-const { Bucket } = require('detritus-client-rest/lib/bucket');
+const { Bucket, Client } = require('detritus-client-rest');
 
 const client = new Client(process.env.TOKEN, {
   globalBucket: new Bucket('global', {maxPerWindow: 500}),
