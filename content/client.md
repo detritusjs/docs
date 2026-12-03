@@ -665,6 +665,84 @@ interactionClient.add({
 
 Select menus work the same way with `createSelectMenu()`, and the picked values are in `componentContext.data.values`.
 
+Overflow menus render a `...` button that opens a menu of grouped action items. Use `createOverflowMenu()` / `addOverflowMenu()` to place one in an action row (inline with buttons by default), or `createAccessoryOverflowMenu()` / `setAccessoryOverflowMenu()` on a `ComponentSection` to use one as a section accessory. Overflow menus automatically enable Components V2 (so message text goes in `TextDisplay` components rather than `content`). Interactive items support `run` callbacks like buttons and `MessageComponentMenuActionItemStyles` (`DEFAULT`, `DANGER`, `LINK`), while setting `url` automatically uses `LINK` style:
+
+```ts
+import { Constants, Utils } from 'detritus-client';
+const { MessageComponentMenuActionItemStyles } = Constants;
+const { Components } = Utils;
+
+const components = new Components();
+components.createButton({label: 'Button'});
+
+const menu = components.createOverflowMenu();
+menu.addItem({
+  label: 'menu item',
+  emoji: '👀',
+  run: (componentContext) => componentContext.editOrRespond({
+    components: [new Utils.ComponentTextDisplay({content: 'Selected menu item'})],
+  }),
+});
+menu.addItem({
+  label: 'danger',
+  description: 'and a description',
+  style: MessageComponentMenuActionItemStyles.DANGER,
+  run: (componentContext) => componentContext.editOrRespond({
+    components: [new Utils.ComponentTextDisplay({content: 'Selected danger'})],
+  }),
+});
+
+const group = menu.createGroup({label: 'wow a group'});
+group.addItem({label: 'link', url: 'https://discord.com'});
+
+// or as a section accessory
+const section = components.createSection();
+section.createTextDisplay({content: 'this is a section'});
+section.createAccessoryOverflowMenu({
+  groups: [{components: [{label: 'Action', run: (ctx) => ctx.respond(Constants.InteractionCallbackTypes.DEFERRED_UPDATE_MESSAGE)}]}],
+});
+
+await channel.createMessage({components});
+```
+
+```js
+const { Constants, Utils } = require('detritus-client');
+const { MessageComponentMenuActionItemStyles } = Constants;
+const { Components } = Utils;
+
+const components = new Components();
+components.createButton({label: 'Button'});
+
+const menu = components.createOverflowMenu();
+menu.addItem({
+  label: 'menu item',
+  emoji: '👀',
+  run: (componentContext) => componentContext.editOrRespond({
+    components: [new Utils.ComponentTextDisplay({content: 'Selected menu item'})],
+  }),
+});
+menu.addItem({
+  label: 'danger',
+  description: 'and a description',
+  style: MessageComponentMenuActionItemStyles.DANGER,
+  run: (componentContext) => componentContext.editOrRespond({
+    components: [new Utils.ComponentTextDisplay({content: 'Selected danger'})],
+  }),
+});
+
+const group = menu.createGroup({label: 'wow a group'});
+group.addItem({label: 'link', url: 'https://discord.com'});
+
+// or as a section accessory
+const section = components.createSection();
+section.createTextDisplay({content: 'this is a section'});
+section.createAccessoryOverflowMenu({
+  groups: [{components: [{label: 'Action', run: (ctx) => ctx.respond(Constants.InteractionCallbackTypes.DEFERRED_UPDATE_MESSAGE)}]}],
+});
+
+await channel.createMessage({components});
+```
+
 Modals use `Utils.InteractionModal`. Respond with the modal itself and its `run` gets the submitted text inputs, keyed by each input's `customId`:
 
 ```ts
